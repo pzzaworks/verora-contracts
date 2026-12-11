@@ -1,9 +1,15 @@
 <p align="center">
-  <img src=".github/logo.png" alt="Verora" width="88" />
+  <img src=".github/logo.png" alt="Verora Protocol" width="88" />
+</p>
+
+<h1 align="center">Verora Protocol</h1>
+
+<p align="center">
+  Smart contracts for Verora Protocol, a decentralized AI oracle network.
 </p>
 
 <p align="center">
-  Smart contracts for Verora - Decentralized AI Oracle Network.
+  <strong>Ethereum Sepolia testnet. Contracts are unaudited.</strong>
 </p>
 
 <p align="center">
