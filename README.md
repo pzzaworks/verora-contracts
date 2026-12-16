@@ -186,9 +186,10 @@ one change. Changes to deployed contracts also need the ABIs re-exported to the 
 ## Security
 
 These contracts have not been audited and are deployed only on Ethereum Sepolia testnet; Ethereum mainnet requires
-an external audit first. Do not use them with mainnet funds or with keys that hold real value. If you find a
-vulnerability, please do not post the details in a public issue or discussion; open an issue asking for a private
-contact channel instead.
+an external audit first. Do not use them with mainnet funds or with keys that hold real value.
+
+If you find a vulnerability, please do not post the details in a public issue or discussion. Report it privately
+through [GitHub private vulnerability reporting](https://github.com/pzzaworks/verora-contracts/security/advisories/new).
 
 ## License
 
