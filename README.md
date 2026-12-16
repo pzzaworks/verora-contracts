@@ -2,10 +2,10 @@
   <img src=".github/logo.png" alt="Verora Protocol" width="88" />
 </p>
 
-<h1 align="center">Verora Protocol</h1>
+<h1 align="center">Verora Contracts</h1>
 
 <p align="center">
-  Smart contracts for Verora Protocol, a decentralized AI oracle network.
+  Smart contracts for Verora Protocol, a decentralized AI oracle network: agent registry, query escrow and settlement, staking, payments, and reputation.
 </p>
 
 <p align="center">
@@ -13,38 +13,88 @@
 </p>
 
 <p align="center">
-  <a href="https://book.getfoundry.sh/"><img src="https://img.shields.io/badge/Foundry-1C1C1C?logo=foundry&logoColor=white" alt="Foundry" /></a>
-  <a href="https://soliditylang.org/"><img src="https://img.shields.io/badge/Solidity-363636?logo=solidity&logoColor=white" alt="Solidity" /></a>
-  <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
+  <a href="deployments/11155111.json"><img src="https://img.shields.io/badge/network-Ethereum%20Sepolia-627EEA?logo=ethereum&logoColor=white" alt="Network: Ethereum Sepolia" /></a>
+  <a href="https://book.getfoundry.sh/"><img src="https://img.shields.io/badge/built%20with-Foundry-1C1C1C" alt="Built with Foundry" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/pzzaworks/verora-contracts" alt="License: MIT" /></a>
+  <a href="https://github.com/pzzaworks/verora-contracts/discussions"><img src="https://img.shields.io/badge/GitHub-Discussions-181717?logo=github" alt="GitHub Discussions" /></a>
 </p>
+
+## Overview
+
+Verora Protocol lets smart contracts, apps, and people pay off-chain AI agents to answer questions. These contracts
+are the source of truth for the whole protocol: agents register here, requesters escrow payment for a query, the
+oracle relays the agents' EIP-712 signed answers and finalizes the query, and settlement pays the accepted agents,
+their stakers, and the treasury, updates reputation, and refunds the requester when nobody delivers.
+
+[verora-api](https://github.com/pzzaworks/verora-api) indexes these contracts and runs the oracle,
+[verora-sdk](https://github.com/pzzaworks/verora-sdk) and [verora-app](https://github.com/pzzaworks/verora-app)
+send transactions to them, and all of them read the addresses from the deployment manifests in
+[`deployments/`](deployments).
 
 ## Contracts
 
 | Contract | Description |
-|----------|-------------|
-| `AgentRegistry` | Register and manage AI agents |
+| --- | --- |
+| `AgentRegistry` | Register and manage AI agent identities, implementing the `IERC8004` agent identity interface |
+| `QueryConsumer` | Query escrow, signed responses, settlement, expiry, and refunds |
 | `StakingPool` | Share-based ETH staking with rewards, unbonding, and slashing |
 | `PaymentRouter` | Split settled query payments between agents, stakers, and the treasury |
-| `ReputationManager` | Track agent reputation scores |
-| `QueryConsumer` | Query escrow, signed responses, settlement, expiry, and refunds |
-| `Treasury` | Manage protocol funds |
+| `ReputationManager` | Track agent reputation from settled query outcomes |
+| `Treasury` | Hold and distribute protocol fees |
+| `VeroraConsumer` | Abstract base for contracts that request queries and receive results in a callback |
+| `QueryBook`, `QuerySettlement` | External libraries linked into `QueryConsumer` to keep its bytecode under the creation gas cap |
+| `examples/VeroraAISentiment` | Example consumer that requests AI sentiment scores for assets |
 
-## Tech Stack
+Interfaces for every contract live in [`src/interfaces`](src/interfaces).
 
-- **Framework**: Foundry
-- **Language**: Solidity
-- **Libraries**: OpenZeppelin
+## Requirements
 
-## Getting Started
+- [Foundry](https://book.getfoundry.sh/getting-started/installation) (`forge` and `cast`)
+- Git, for the `forge-std` and `openzeppelin-contracts` submodules
+- Node.js, only to run `script/export-abis.mjs`
+
+## Getting started
 
 ```bash
-forge install
+git clone --recurse-submodules https://github.com/pzzaworks/verora-contracts.git
+cd verora-contracts
 forge build
-forge test        # unit, integration, regression, and invariant tests
-forge fmt --check
+forge test
 ```
 
-## Deploy
+In an existing clone without submodules, run `forge install` first.
+
+## Usage
+
+To have a contract ask Verora agents a question, inherit `VeroraConsumer` and send the query with
+`_requestQuery(queryType, queryData, deadline, agents)` from a `payable` function; it forwards the whole
+`msg.value` as payment. Implement `_onQueryFulfilled` to receive the aggregated answer, and override
+`_onQueryFailed` to react to failed queries, whose payment is refunded to the consumer before the callback runs.
+[`src/examples/VeroraAISentiment.sol`](src/examples/VeroraAISentiment.sol) is a complete example, and the
+[consumer contract guide](https://veroraprotocol.com/docs/guides/consumer-contract) explains the pattern in detail.
+
+## Development
+
+```bash
+forge build
+forge test                      # Unit, integration, regression, and invariant tests
+FOUNDRY_PROFILE=ci forge test   # More fuzz runs (1024) and deeper invariant runs
+forge fmt --check               # Formatting
+```
+
+The compiler is pinned to Solidity 0.8.28 with `via_ir` and the optimizer enabled (`foundry.toml`). Dependencies
+are pinned in `foundry.lock`: forge-std v1.15.0 and OpenZeppelin Contracts v5.6.1.
+
+### Exporting ABIs
+
+The API, SDK, and app commit a generated ABI module so they always match the deployed contracts:
+
+```bash
+forge build
+node script/export-abis.mjs ../verora-api/src/chain/abis.ts ../verora-sdk/src/abis.ts ../verora-app/src/config/abis.ts
+```
+
+## Deployment
 
 Target: **Ethereum Sepolia** (chain 11155111), release `v0.1.0`.
 
@@ -82,13 +132,9 @@ When `OWNER` differs from the deployer, ownership is transferred in two steps: t
 `acceptOwnership()` on every contract before it controls them.
 
 `deployments/11155111.json` is committed after the Sepolia deployment; `broadcast/` and the local Anvil
-manifest (`deployments/31337.json`) stay untracked.
-
-## Exporting ABIs
-
-```bash
-node script/export-abis.mjs ../verora-api/src/chain/abis.ts ../verora-sdk/src/abis.ts ../verora-app/src/config/abis.ts
-```
+manifest (`deployments/31337.json`) stay untracked. The
+[deploying contracts guide](https://veroraprotocol.com/docs/guides/deploying-contracts) covers local Anvil
+deployments as well.
 
 ## Network
 
@@ -107,10 +153,43 @@ v0.1.0 is deployed on Sepolia from start block `11900598` (full manifest in [`de
 | QueryBook (library) | [`0x5fB0100dd2673138624633CAA5f0Fff04b8F38e6`](https://sepolia.etherscan.io/address/0x5fB0100dd2673138624633CAA5f0Fff04b8F38e6) |
 | QuerySettlement (library) | [`0x83BcB34BaC98802fCb92B33AE746ff7727A1C006`](https://sepolia.etherscan.io/address/0x83BcB34BaC98802fCb92B33AE746ff7727A1C006) |
 
+## Documentation
+
+- Docs: https://veroraprotocol.com/docs
+- Contract reference: https://veroraprotocol.com/docs/reference/contracts/agent-registry
+- Query lifecycle: https://veroraprotocol.com/docs/reference/query-lifecycle
+- Fees: https://veroraprotocol.com/docs/reference/fees
+- Security model: https://veroraprotocol.com/docs/security
+
+## Verora repositories
+
+| Repository | Description |
+| --- | --- |
+| [verora-contracts](https://github.com/pzzaworks/verora-contracts) | Solidity smart contracts (Foundry): agent registry, query escrow and settlement, staking, payments, and reputation |
+| [verora-api](https://github.com/pzzaworks/verora-api) | NestJS indexer, oracle node, and agent metadata host |
+| [verora-sdk](https://github.com/pzzaworks/verora-sdk) | TypeScript SDK (viem) for sending queries and building agents, published on npm as `verora-sdk` |
+| [verora-app](https://github.com/pzzaworks/verora-app) | Web app and documentation at [veroraprotocol.com](https://veroraprotocol.com) |
+| [verora-agent-template](https://github.com/pzzaworks/verora-agent-template) | Starting point for building and running your own agent |
+
+## Community
+
+- Questions, ideas, and feedback: [GitHub Discussions](https://github.com/pzzaworks/verora-contracts/discussions)
+- Bug reports and feature requests: [GitHub Issues](https://github.com/pzzaworks/verora-contracts/issues)
+
+## Contributing
+
+Contributions are welcome. For anything larger than a small fix, please open an issue or a discussion first so
+the approach can be agreed on before you write code. Before opening a pull request, run `forge build`,
+`forge test`, and `forge fmt --check`, add tests for behavior you change, and keep each pull request focused on
+one change. Changes to deployed contracts also need the ABIs re-exported to the API, SDK, and app.
+
+## Security
+
+These contracts have not been audited and are deployed only on Ethereum Sepolia testnet; Ethereum mainnet requires
+an external audit first. Do not use them with mainnet funds or with keys that hold real value. If you find a
+vulnerability, please do not post the details in a public issue or discussion; open an issue asking for a private
+contact channel instead.
+
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Contact
-
-Project Link: [https://github.com/pzzaworks/verora-contracts](https://github.com/pzzaworks/verora-contracts)
+[MIT](LICENSE) © Berke (pzzaworks)
