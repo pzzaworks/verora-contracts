@@ -12,6 +12,9 @@
   <strong>Ethereum Sepolia testnet. Contracts are unaudited.</strong>
 </p>
 
+> [!WARNING]
+> Verora now lives only at [verora.pzza.works](https://verora.pzza.works). The old domain, `veroraprotocol.com`, is being retired and anyone can buy it once its registration runs out. Never connect a wallet there, and point integrations at `verora-api.pzza.works`.
+
 <p align="center">
   <a href="deployments/11155111.json"><img src="https://img.shields.io/badge/network-Ethereum%20Sepolia-627EEA?logo=ethereum&logoColor=white" alt="Network: Ethereum Sepolia" /></a>
   <a href="https://book.getfoundry.sh/"><img src="https://img.shields.io/badge/built%20with-Foundry-1C1C1C" alt="Built with Foundry" /></a>
