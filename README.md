@@ -71,7 +71,7 @@ To have a contract ask Verora agents a question, inherit `VeroraConsumer` and se
 `msg.value` as payment. Implement `_onQueryFulfilled` to receive the aggregated answer, and override
 `_onQueryFailed` to react to failed queries, whose payment is refunded to the consumer before the callback runs.
 [`src/examples/VeroraAISentiment.sol`](src/examples/VeroraAISentiment.sol) is a complete example, and the
-[consumer contract guide](https://veroraprotocol.com/docs/guides/consumer-contract) explains the pattern in detail.
+[consumer contract guide](https://verora.pzza.works/docs/guides/consumer-contract) explains the pattern in detail.
 
 ## Development
 
@@ -133,7 +133,7 @@ When `OWNER` differs from the deployer, ownership is transferred in two steps: t
 
 `deployments/11155111.json` is committed after the Sepolia deployment; `broadcast/` and the local Anvil
 manifest (`deployments/31337.json`) stay untracked. The
-[deploying contracts guide](https://veroraprotocol.com/docs/guides/deploying-contracts) covers local Anvil
+[deploying contracts guide](https://verora.pzza.works/docs/guides/deploying-contracts) covers local Anvil
 deployments as well.
 
 ## Network
@@ -155,11 +155,11 @@ v0.1.0 is deployed on Sepolia from start block `11900598` (full manifest in [`de
 
 ## Documentation
 
-- Docs: https://veroraprotocol.com/docs
-- Contract reference: https://veroraprotocol.com/docs/reference/contracts/agent-registry
-- Query lifecycle: https://veroraprotocol.com/docs/reference/query-lifecycle
-- Fees: https://veroraprotocol.com/docs/reference/fees
-- Security model: https://veroraprotocol.com/docs/security
+- Docs: https://verora.pzza.works/docs
+- Contract reference: https://verora.pzza.works/docs/reference/contracts/agent-registry
+- Query lifecycle: https://verora.pzza.works/docs/reference/query-lifecycle
+- Fees: https://verora.pzza.works/docs/reference/fees
+- Security model: https://verora.pzza.works/docs/security
 
 ## Verora repositories
 
@@ -168,7 +168,7 @@ v0.1.0 is deployed on Sepolia from start block `11900598` (full manifest in [`de
 | [verora-contracts](https://github.com/pzzaworks/verora-contracts) | Solidity smart contracts (Foundry): agent registry, query escrow and settlement, staking, payments, and reputation |
 | [verora-api](https://github.com/pzzaworks/verora-api) | NestJS indexer, oracle node, and agent metadata host |
 | [verora-sdk](https://github.com/pzzaworks/verora-sdk) | TypeScript SDK (viem) for sending queries and building agents, published on npm as `verora-sdk` |
-| [verora-app](https://github.com/pzzaworks/verora-app) | Web app and documentation at [veroraprotocol.com](https://veroraprotocol.com) |
+| [verora-app](https://github.com/pzzaworks/verora-app) | Web app and documentation at [verora.pzza.works](https://verora.pzza.works) |
 | [verora-agent-template](https://github.com/pzzaworks/verora-agent-template) | Starting point for building and running your own agent |
 
 ## Community
